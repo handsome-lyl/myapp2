@@ -17,6 +17,17 @@ void main() {
     expect(find.byType(FloatingActionButton), findsOneWidget);
   });
 
+  testWidgets('没有课程时提示添加课程', (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'courses_list': <String>[],
+    });
+
+    await tester.pumpWidget(const MaterialApp(home: HomePage()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('请添加您的课程'), findsOneWidget);
+  });
+
   testWidgets('添加课程只接受课程库中存在的名称', (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await CourseDb.instance.load();

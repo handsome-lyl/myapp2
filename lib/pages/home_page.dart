@@ -28,9 +28,10 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> _loadCourses() async {
     final prefs = await SharedPreferences.getInstance();
-    final stored = prefs.getStringList(_storageKey);
+    final List<String>? stored = prefs.getStringList(_storageKey);
     if (!mounted) return;
-    if (stored != null && stored.isNotEmpty) {
+    // 首次启动（无存储）沿用默认课程；已存储（包括空列表）则以存储为准
+    if (stored != null) {
       setState(() {
         _courses
           ..clear()
@@ -192,10 +193,20 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: const Text('我的培养方案')),
       body: !_loaded
           ? const Center(child: CircularProgressIndicator())
+          : _courses.isEmpty
+          ? Center(
+              child: Text(
+                '请添加您的课程',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            )
           : ListView.separated(
               padding: const EdgeInsets.all(16),
               itemCount: _courses.length,
