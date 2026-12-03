@@ -119,8 +119,12 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     final theme = Theme.of(context);
     final AppLocalizations t = AppLocalizations.of(context);
     final recommends = findRecommendsFor(widget.courseName);
+    final String displayName = CourseDb.instance.localizedName(
+      widget.courseName,
+      t.locale.languageCode,
+    );
     return Scaffold(
-      appBar: AppBar(title: Text(widget.courseName)),
+      appBar: AppBar(title: Text(displayName)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: <Widget>[

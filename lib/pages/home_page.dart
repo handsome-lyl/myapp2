@@ -102,11 +102,13 @@ class _HomePageState extends State<HomePage> {
                           itemCount: suggestions.length,
                           itemBuilder: (BuildContext context, int index) {
                             final CourseEntry item = suggestions[index];
+                            final String displayName = CourseDb.instance
+                                .localizedName(item.name, t.locale.languageCode);
                             return ListTile(
                               dense: true,
                               contentPadding: EdgeInsets.zero,
                               leading: const Icon(Icons.menu_book_outlined),
-                              title: Text(item.name),
+                              title: Text(displayName),
                               subtitle: Text('${item.category} · ${item.type}'),
                               onTap: () => Navigator.of(context).pop(item.name),
                             );
@@ -158,6 +160,10 @@ class _HomePageState extends State<HomePage> {
   /// 删除课程（二次确认，提示该课程下的笔记会一并删除）
   Future<void> _confirmDelete(String course) async {
     final AppLocalizations t = AppLocalizations.of(context);
+    final String displayName = CourseDb.instance.localizedName(
+      course,
+      t.locale.languageCode,
+    );
     final int noteCount = await NoteStore.count(course);
     if (!mounted) return;
 
@@ -168,8 +174,8 @@ class _HomePageState extends State<HomePage> {
           title: Text(t.deleteCourseTitle),
           content: Text(
             noteCount > 0
-                ? t.deleteCourseNotesMsg(course, noteCount)
-                : t.deleteCourseMsg(course),
+                ? t.deleteCourseNotesMsg(displayName, noteCount)
+                : t.deleteCourseMsg(displayName),
           ),
           actions: <Widget>[
             TextButton(
@@ -192,7 +198,7 @@ class _HomePageState extends State<HomePage> {
     await _saveCourses();
     if (!mounted) return;
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(t.deleted(course))));
+        .showSnackBar(SnackBar(content: Text(t.deleted(displayName))));
   }
 
   /// 语言切换菜单
@@ -250,6 +256,10 @@ class _HomePageState extends State<HomePage> {
                   const SizedBox(height: 12),
               itemBuilder: (BuildContext context, int index) {
                 final course = _courses[index];
+                final String displayName = CourseDb.instance.localizedName(
+                  course,
+                  t.locale.languageCode,
+                );
                 return Row(
                   children: <Widget>[
                     Expanded(
@@ -262,7 +272,7 @@ class _HomePageState extends State<HomePage> {
                             ),
                           );
                         },
-                        child: Text(course),
+                        child: Text(displayName),
                       ),
                     ),
                     IconButton(

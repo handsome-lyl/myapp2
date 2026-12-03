@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/note.dart';
+import '../services/course_db.dart';
 import '../services/note_image_service.dart';
 import '../services/note_store.dart';
 import 'note_editor_page.dart';
@@ -167,8 +168,12 @@ class _NoteListPageState extends State<NoteListPage> {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final AppLocalizations t = AppLocalizations.of(context);
+    final String displayName = CourseDb.instance.localizedName(
+      widget.courseName,
+      t.locale.languageCode,
+    );
     return Scaffold(
-      appBar: AppBar(title: Text(t.noteListTitle(widget.courseName))),
+      appBar: AppBar(title: Text(t.noteListTitle(displayName))),
       body: !_loaded
           ? const Center(child: CircularProgressIndicator())
           : _notes.isEmpty
