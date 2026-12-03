@@ -51,7 +51,17 @@
 - 慕课没有对应课程的科目（如机器学习），只展示 B 站视频，不展示慕课入口。
 - 未收录的课程仍提供 B 站搜索入口作为兜底。
 
-### 5. 内置数据规模
+### 5. 课程笔记
+
+课程详情页「课程简介」标题右侧的笔记按钮进入该课程的笔记列表。
+
+- **笔记列表**：显示标题与更新时间，按更新时间倒序；每项右侧菜单可重命名、删除（删除需二次确认）。
+- **单页笔记**：支持文字与图片混排。把光标放在插入点后点击左下角按钮，可从相册或文件选择图片；图片会先换行再插入到光标处，并把光标移到图片下方继续输入。
+- **图片处理**：插入前自动压缩（最长边 1280、JPEG 质量 80），每篇最多 20 张。Android / Windows 存为应用文档目录下的文件，Web 存为 base64。
+- **保存与退出**：底部保存按钮手动保存；有未保存修改时返回会弹出「保存 / 不保存」提示，未修改则直接返回。
+- **随课程删除**：删除课程时弹窗提示该课程下的笔记数量，确认后笔记与图片一并删除。
+
+### 6. 内置数据规模
 
 | 数据 | 数量 | 说明 |
 |---|---|---|
@@ -68,8 +78,9 @@
 
 - **框架**：Flutter 3（Material 3），单套代码多端运行
 - **网络**：`dio`（百度百科接口请求）
-- **本地存储**：`shared_preferences`（课程列表持久化）
+- **本地存储**：`shared_preferences`（课程列表与笔记持久化）
 - **外部跳转**：`url_launcher`（打开慕课 / B 站 / 百科页面）
+- **图片**：`file_picker`（相册 / 文件选择）、`image`（压缩）
 - **数据资源**：`assets/course_db/*.json`，启动时由 `CourseDb` 与 `CourseLinkDb` 一次性加载入内存，支持 O(1) 精确查找与关键词联想
 
 ### 平台适配
@@ -82,6 +93,7 @@
 | 内置课程库简介 | ✅ | ✅ |
 | 百度百科实时简介 | ✅ | ❌ 改用内置库 + 百科跳转 |
 | 外部链接跳转 | ✅ 系统浏览器 | ✅ 新标签页 |
+| 笔记图片 | ✅ 存为本地文件 | ✅ 存为 base64 |
 
 ---
 
@@ -92,14 +104,24 @@ lib/
 ├── main.dart                     # 入口：加载课程库与链接库后启动
 ├── models/
 │   ├── course_entry.dart         # 课程条目（名称/门类/专业类/类型/简介）
-│   └── course_recommend.dart     # 推荐教程条目与课程简介数据结构
+│   ├── course_recommend.dart     # 推荐教程条目与课程简介数据结构
+│   └── note.dart                 # 单页笔记（标题/正文/图片引用）
 ├── pages/
 │   ├── home_page.dart            # 课程列表、添加课程、输入联想
-│   └── course_detail_page.dart   # 课程简介 + 推荐教程
-└── services/
-    ├── course_db.dart            # 内置课程库加载与查找
-    ├── course_link_db.dart       # 慕课/B 站直达链接库
-    └── course_recommend_data.dart# 精选推荐与兜底搜索入口
+│   ├── course_detail_page.dart   # 课程简介 + 推荐教程 + 笔记入口
+│   ├── note_list_page.dart       # 某门课程的笔记列表（重命名/删除）
+│   └── note_editor_page.dart     # 单页笔记编辑（图文混排、未保存提醒）
+├── services/
+│   ├── course_db.dart            # 内置课程库加载与查找
+│   ├── course_link_db.dart       # 慕课/B 站直达链接库
+│   ├── course_recommend_data.dart# 精选推荐与兜底搜索入口
+│   ├── note_store.dart           # 笔记按课程持久化
+│   ├── note_image_service.dart   # 图片服务条件导入入口
+│   ├── note_image_service_io.dart# IO 平台：压缩后存文件
+│   └── note_image_service_web.dart# Web：压缩后存 base64
+└── utils/
+    ├── note_blocks.dart          # 笔记正文块解析与序列化
+    └── image_compress.dart       # 图片压缩
 
 assets/course_db/
 ├── social.json                   # 哲学/经济/法学/教育/文学/历史（17 个专业类）

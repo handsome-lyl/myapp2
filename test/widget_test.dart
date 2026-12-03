@@ -1,14 +1,18 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:flutter_net_lab/main.dart';
+import 'package:flutter_net_lab/pages/home_page.dart';
 
 void main() {
-  testWidgets('首页展示第 11 章功能模块', (WidgetTester tester) async {
-    await tester.pumpWidget(const NetLabApp());
+  testWidgets('首页展示我的培养方案与添加按钮', (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
 
-    expect(find.text('文件与网络实验室'), findsOneWidget);
-    expect(find.text('文件操作'), findsOneWidget);
-    expect(find.text('Socket API'), findsOneWidget);
-    expect(find.text('11.4'), findsOneWidget);
+    await tester.pumpWidget(const MaterialApp(home: HomePage()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('我的培养方案'), findsOneWidget);
+    expect(find.text('高等数学'), findsOneWidget);
+    expect(find.byType(FloatingActionButton), findsOneWidget);
   });
 }

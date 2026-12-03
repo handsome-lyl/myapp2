@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/course_entry.dart';
 import '../services/course_db.dart';
+import '../services/note_store.dart';
 import 'course_detail_page.dart';
 
 const String _storageKey = 'courses_list';
@@ -124,14 +125,21 @@ class _HomePageState extends State<HomePage> {
     await _saveCourses();
   }
 
-  /// 删除课程（二次确认后从列表移除并持久化）
+  /// 删除课程（二次确认，提示该课程下的笔记会一并删除）
   Future<void> _confirmDelete(String course) async {
+    final int noteCount = await NoteStore.count(course);
+    if (!mounted) return;
+
     final bool? confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
           title: const Text('删除课程'),
-          content: Text('确定要从培养方案中删除「$course」吗？'),
+          content: Text(
+            noteCount > 0
+                ? '确定要从培养方案中删除「$course」吗？\n该课程下的 $noteCount 条笔记将一并删除。'
+                : '确定要从培养方案中删除「$course」吗？',
+          ),
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
@@ -146,6 +154,9 @@ class _HomePageState extends State<HomePage> {
       },
     );
     if (confirmed != true) return;
+    if (noteCount > 0) {
+      await NoteStore.deleteAll(course);
+    }
     setState(() => _courses.remove(course));
     await _saveCourses();
     if (!mounted) return;

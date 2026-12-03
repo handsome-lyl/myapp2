@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../models/course_recommend.dart';
 import '../services/course_db.dart';
 import '../services/course_recommend_data.dart';
+import 'note_list_page.dart';
 
 /// 课程详情页
 ///
@@ -121,7 +122,23 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: <Widget>[
-          Text('课程简介', style: theme.textTheme.titleMedium),
+          Row(
+            children: <Widget>[
+              Expanded(child: Text('课程简介', style: theme.textTheme.titleMedium)),
+              IconButton(
+                tooltip: '课程笔记',
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (BuildContext context) =>
+                          NoteListPage(courseName: widget.courseName),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.edit_note),
+              ),
+            ],
+          ),
           const SizedBox(height: 12),
           _buildIntroSection(theme),
           const SizedBox(height: 24),
