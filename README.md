@@ -26,6 +26,20 @@
 
 ---
 
+## Android 模拟器截图
+
+以下截图取自 Android 模拟器（1080 × 2400），含简体中文与 English 两种界面。
+
+| 我的课程 | 切换语言 | 英文界面 |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/android/home.jpg" width="230" /> | <img src="docs/screenshots/android/language_menu.jpg" width="230" /> | <img src="docs/screenshots/android/home_en.jpg" width="230" /> |
+| **添加课程（英文输入联想）** | **课程详情** | **笔记列表** |
+| <img src="docs/screenshots/android/add_course.jpg" width="230" /> | <img src="docs/screenshots/android/course_detail.jpg" width="230" /> | <img src="docs/screenshots/android/notes_list.jpg" width="230" /> |
+| **笔记编辑** | **未保存提醒** | **删除确认** |
+| <img src="docs/screenshots/android/note_editor.jpg" width="230" /> | <img src="docs/screenshots/android/save_prompt.jpg" width="230" /> | <img src="docs/screenshots/android/delete_confirm.jpg" width="230" /> |
+
+---
+
 ## 功能
 
 - **课程管理**：新增、删除课程；名称须与课程库完全一致，输入时自动联想并在无匹配时提示「未找到课程」；列表为空时提示「请添加您的课程」；数据本地持久化，重启不丢失。
