@@ -125,8 +125,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
           Row(
             children: <Widget>[
               Expanded(child: Text('课程简介', style: theme.textTheme.titleMedium)),
-              IconButton(
-                tooltip: '课程笔记',
+              FilledButton.tonalIcon(
                 onPressed: () {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -135,7 +134,15 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                     ),
                   );
                 },
-                icon: const Icon(Icons.edit_note),
+                icon: const Icon(Icons.edit_note, size: 26),
+                label: const Text('笔记'),
+                style: FilledButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  textStyle: theme.textTheme.titleSmall,
+                ),
               ),
             ],
           ),
