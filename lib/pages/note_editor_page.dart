@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
 import '../models/note.dart';
 import '../services/note_image_service.dart';
 import '../services/note_store.dart';
@@ -148,9 +149,10 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
     _savedContent = content;
     _savedImages = List<String>.of(_images);
     if (!mounted) return;
+    final AppLocalizations t = AppLocalizations.of(context);
     setState(() => _saving = false);
     ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('已保存')));
+        .showSnackBar(SnackBar(content: Text(t.saved)));
   }
 
   void _popNow() {
@@ -165,21 +167,22 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
       _popNow();
       return;
     }
+    final AppLocalizations t = AppLocalizations.of(context);
     final String? choice = await showDialog<String>(
       context: context,
       barrierDismissible: false,
       builder: (BuildContext dialogContext) {
         return AlertDialog(
-          title: const Text('是否保存？'),
-          content: const Text('当前笔记有未保存的修改。'),
+          title: Text(t.unsavedTitle),
+          content: Text(t.unsavedMsg),
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop('discard'),
-              child: const Text('不保存'),
+              child: Text(t.dontSave),
             ),
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop('save'),
-              child: const Text('保存'),
+              child: Text(t.save),
             ),
           ],
         );
@@ -196,9 +199,10 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
 
   /// 底部弹窗选择图片来源
   Future<void> _showImageSourceSheet() async {
+    final AppLocalizations t = AppLocalizations.of(context);
     if (_images.length >= _maxImages) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('每篇笔记最多插入 20 张图片')));
+          .showSnackBar(SnackBar(content: Text(t.maxImages)));
       return;
     }
     final bool? fromAlbum = await showModalBottomSheet<bool>(
@@ -210,12 +214,12 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
             children: <Widget>[
               ListTile(
                 leading: const Icon(Icons.photo_library_outlined),
-                title: const Text('从相册选择'),
+                title: Text(t.fromAlbum),
                 onTap: () => Navigator.of(sheetContext).pop(true),
               ),
               ListTile(
                 leading: const Icon(Icons.folder_open_outlined),
-                title: const Text('从文件选择'),
+                title: Text(t.fromFile),
                 onTap: () => Navigator.of(sheetContext).pop(false),
               ),
             ],
@@ -358,6 +362,7 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final AppLocalizations t = AppLocalizations.of(context);
     return PopScope(
       canPop: _allowPop,
       onPopInvokedWithResult: (bool didPop, Object? result) {
@@ -372,10 +377,7 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
               children: <Widget>[
-                Text(
-                  '正文（把光标放到插入点，再点左下角插入图片）',
-                  style: theme.textTheme.titleSmall,
-                ),
+                Text(t.noteBodyHint, style: theme.textTheme.titleSmall),
                 const SizedBox(height: 8),
                 ..._buildBlocks(),
               ],
@@ -386,7 +388,7 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
           child: Row(
             children: <Widget>[
               IconButton(
-                tooltip: '插入图片',
+                tooltip: t.insertImage,
                 onPressed: _showImageSourceSheet,
                 icon: const Icon(Icons.add_photo_alternate_outlined),
               ),
@@ -398,7 +400,7 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
               FilledButton.icon(
                 onPressed: _saving ? null : _save,
                 icon: const Icon(Icons.save_outlined),
-                label: const Text('保存'),
+                label: Text(t.save),
               ),
             ],
           ),
@@ -434,11 +436,14 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
           minLines: 1,
           maxLines: null,
           textInputAction: TextInputAction.newline,
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             isDense: true,
-            hintText: '在此输入文字…',
+            hintText: AppLocalizations.of(context).inputHint,
             border: InputBorder.none,
-            contentPadding: EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 4,
+              vertical: 8,
+            ),
           ),
         ),
       ),
@@ -473,9 +478,13 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
                     }
                     final Uint8List? bytes = snapshot.data;
                     if (bytes == null) {
-                      return const SizedBox(
+                      return SizedBox(
                         height: 80,
-                        child: Center(child: Text('图片已丢失')),
+                        child: Center(
+                          child: Text(
+                            AppLocalizations.of(context).imageMissing,
+                          ),
+                        ),
                       );
                     }
                     return Image.memory(
@@ -488,7 +497,7 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
           ),
           IconButton(
             icon: const Icon(Icons.delete_outline),
-            tooltip: '删除图片',
+            tooltip: AppLocalizations.of(context).delete,
             onPressed: () => _removeImage(blockIndex),
           ),
         ],

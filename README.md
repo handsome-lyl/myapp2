@@ -2,7 +2,7 @@
 
 一个基于 Flutter 的高等教育课程管理应用。维护个人培养方案课程表，查看课程简介与配套慕课 / B 站资源，并为每门课程记录图文笔记。
 
-支持 Android、Web、Windows 三端，同一套代码，按平台能力自动降级。
+支持 Android、Web、Windows 三端，同一套代码，按平台能力自动降级。内置简体中文、English、Tiếng Việt、Bahasa Indonesia、ไทย 五种界面语言，可在主页右上角随时切换并记住选择。
 
 <p align="center">
   <img src="docs/images/apk-qr.png" width="160" alt="APK 下载二维码" />
@@ -35,6 +35,7 @@
 - **图片处理**：选图后压缩（最长边 1280、JPEG 质量 80），每篇上限 20 张。
 - **保存机制**：手动保存；有未保存修改时返回会提示「保存 / 不保存」，无修改直接返回。
 - **级联删除**：删除课程时提示该课程下的笔记数量，确认后笔记与图片一并清理。
+- **多语言**：简体中文、English、Tiếng Việt、Bahasa Indonesia、ไทย 五种界面语言，入口在主页右上角，选择结果持久化保存。
 
 ---
 
@@ -81,7 +82,7 @@ import 'note_image_service_io.dart'
 
 ### 依赖
 
-`dio`（百科接口）、`shared_preferences`（持久化）、`url_launcher`（外部跳转）、`file_picker`（选图）、`image`（压缩）。
+`dio`（百科接口）、`shared_preferences`（持久化）、`url_launcher`（外部跳转）、`file_picker`（选图）、`image`（压缩）、`flutter_localizations`（多语言基础组件）。
 
 ---
 
@@ -90,6 +91,7 @@ import 'note_image_service_io.dart'
 ```
 lib/
 ├── main.dart
+├── l10n/          app_localizations（五语言文案）/ locale_scope（语言切换向下传递）
 ├── models/        course_entry / course_recommend / note
 ├── pages/         home / course_detail / note_list / note_editor
 ├── services/      course_db / course_link_db / note_store / note_image_service*

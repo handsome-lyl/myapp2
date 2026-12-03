@@ -1,15 +1,31 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:flutter_net_lab/l10n/app_localizations.dart';
 import 'package:flutter_net_lab/pages/home_page.dart';
 import 'package:flutter_net_lab/services/course_db.dart';
+
+Widget _app(Widget home) {
+  return MaterialApp(
+    locale: const Locale('zh'),
+    supportedLocales: AppLocalizations.supportedLocales,
+    localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+      AppLocalizations.delegate,
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    home: home,
+  );
+}
 
 void main() {
   testWidgets('首页展示我的培养方案与添加按钮', (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
 
-    await tester.pumpWidget(const MaterialApp(home: HomePage()));
+    await tester.pumpWidget(_app(const HomePage()));
     await tester.pumpAndSettle();
 
     expect(find.text('我的培养方案'), findsOneWidget);
@@ -22,7 +38,7 @@ void main() {
       'courses_list': <String>[],
     });
 
-    await tester.pumpWidget(const MaterialApp(home: HomePage()));
+    await tester.pumpWidget(_app(const HomePage()));
     await tester.pumpAndSettle();
 
     expect(find.text('请添加您的课程'), findsOneWidget);
@@ -32,7 +48,7 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await CourseDb.instance.load();
 
-    await tester.pumpWidget(const MaterialApp(home: HomePage()));
+    await tester.pumpWidget(_app(const HomePage()));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byType(FloatingActionButton));

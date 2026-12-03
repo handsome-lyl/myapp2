@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../l10n/app_localizations.dart';
+import '../l10n/locale_scope.dart';
 import '../models/course_entry.dart';
 import '../services/course_db.dart';
 import '../services/note_store.dart';
@@ -47,6 +49,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _addCourseDialog() async {
+    final AppLocalizations t = AppLocalizations.of(context);
     final controller = TextEditingController();
     final name = await showDialog<String>(
       context: context,
@@ -58,7 +61,7 @@ class _HomePageState extends State<HomePage> {
         return StatefulBuilder(
           builder: (BuildContext context, StateSetter setDialogState) {
             return AlertDialog(
-              title: const Text('添加课程'),
+              title: Text(t.addCourse),
               content: SizedBox(
                 width: 360,
                 child: Column(
@@ -68,7 +71,7 @@ class _HomePageState extends State<HomePage> {
                       controller: controller,
                       autofocus: true,
                       decoration: InputDecoration(
-                        hintText: '输入课程名称，如 数据结构',
+                        hintText: t.courseNameHint,
                         errorText: errorText,
                       ),
                       onChanged: (String value) {
@@ -84,7 +87,7 @@ class _HomePageState extends State<HomePage> {
                         );
                         if (matched == null) {
                           setDialogState(() {
-                            errorText = '未找到课程，请从联想列表中选择';
+                            errorText = t.notFoundCourse;
                           });
                           return;
                         }
@@ -116,7 +119,7 @@ class _HomePageState extends State<HomePage> {
               actions: <Widget>[
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('取消'),
+                  child: Text(t.cancel),
                 ),
                 FilledButton(
                   onPressed: () {
@@ -125,14 +128,14 @@ class _HomePageState extends State<HomePage> {
                     if (matched == null) {
                       setDialogState(() {
                         errorText = input.isEmpty
-                            ? '请输入课程名称'
-                            : '未找到课程，请从联想列表中选择';
+                            ? t.enterCourseName
+                            : t.notFoundCourse;
                       });
                       return;
                     }
                     Navigator.of(context).pop(matched.name);
                   },
-                  child: const Text('确定'),
+                  child: Text(t.confirm),
                 ),
               ],
             );
@@ -145,7 +148,7 @@ class _HomePageState extends State<HomePage> {
     if (_courses.contains(name)) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('「$name」已在列表中')));
+          .showSnackBar(SnackBar(content: Text(t.alreadyInList(name))));
       return;
     }
     setState(() => _courses.add(name));
@@ -154,6 +157,7 @@ class _HomePageState extends State<HomePage> {
 
   /// 删除课程（二次确认，提示该课程下的笔记会一并删除）
   Future<void> _confirmDelete(String course) async {
+    final AppLocalizations t = AppLocalizations.of(context);
     final int noteCount = await NoteStore.count(course);
     if (!mounted) return;
 
@@ -161,20 +165,20 @@ class _HomePageState extends State<HomePage> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('删除课程'),
+          title: Text(t.deleteCourseTitle),
           content: Text(
             noteCount > 0
-                ? '确定要从培养方案中删除「$course」吗？\n该课程下的 $noteCount 条笔记将一并删除。'
-                : '确定要从培养方案中删除「$course」吗？',
+                ? t.deleteCourseNotesMsg(course, noteCount)
+                : t.deleteCourseMsg(course),
           ),
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('取消'),
+              child: Text(t.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('删除'),
+              child: Text(t.delete),
             ),
           ],
         );
@@ -188,20 +192,52 @@ class _HomePageState extends State<HomePage> {
     await _saveCourses();
     if (!mounted) return;
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('已删除「$course」')));
+        .showSnackBar(SnackBar(content: Text(t.deleted(course))));
+  }
+
+  /// 语言切换菜单
+  Widget _buildLanguageMenu(AppLocalizations t) {
+    return PopupMenuButton<Locale>(
+      tooltip: t.language,
+      icon: const Icon(Icons.translate),
+      onSelected: (Locale locale) =>
+          LocaleScope.of(context).changeLocale(locale),
+      itemBuilder: (BuildContext context) {
+        return AppLocalizations.supportedLocales.map((Locale locale) {
+          final bool selected = locale.languageCode == t.locale.languageCode;
+          return PopupMenuItem<Locale>(
+            value: locale,
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    AppLocalizations.nativeNames[locale.languageCode] ?? '',
+                  ),
+                ),
+                if (selected) const Icon(Icons.check, size: 18),
+              ],
+            ),
+          );
+        }).toList();
+      },
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final AppLocalizations t = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('我的培养方案')),
+      appBar: AppBar(
+        title: Text(t.appTitle),
+        actions: <Widget>[_buildLanguageMenu(t)],
+      ),
       body: !_loaded
           ? const Center(child: CircularProgressIndicator())
           : _courses.isEmpty
           ? Center(
               child: Text(
-                '请添加您的课程',
+                t.emptyCourses,
                 style: theme.textTheme.titleMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -232,7 +268,7 @@ class _HomePageState extends State<HomePage> {
                     IconButton(
                       onPressed: () => _confirmDelete(course),
                       icon: const Icon(Icons.delete_outline),
-                      tooltip: '删除课程',
+                      tooltip: t.deleteTooltip,
                     ),
                   ],
                 );

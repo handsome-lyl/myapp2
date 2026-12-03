@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../l10n/app_localizations.dart';
 import '../models/course_recommend.dart';
 import '../services/course_db.dart';
 import '../services/course_recommend_data.dart';
@@ -65,7 +66,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
           abstract: local.description,
           url: _baikeUrl,
         );
-        _source = '内置课程库';
+        _source = 'local';
         _loading = false;
       });
       return;
@@ -88,7 +89,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
         if (!mounted) return;
         setState(() {
           _loading = false;
-          _error = '未找到该课程的百科条目';
+          _error = 'notFound';
         });
         return;
       }
@@ -101,14 +102,14 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
           abstract: abstract,
           url: data['url'] as String? ?? _baikeUrl,
         );
-        _source = '百度百科';
+        _source = 'baike';
         _loading = false;
       });
     } catch (error) {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = '网络请求失败';
+        _error = 'network';
       });
     }
   }
@@ -116,6 +117,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final AppLocalizations t = AppLocalizations.of(context);
     final recommends = findRecommendsFor(widget.courseName);
     return Scaffold(
       appBar: AppBar(title: Text(widget.courseName)),
@@ -124,7 +126,9 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
         children: <Widget>[
           Row(
             children: <Widget>[
-              Expanded(child: Text('课程简介', style: theme.textTheme.titleMedium)),
+              Expanded(
+                child: Text(t.courseIntro, style: theme.textTheme.titleMedium),
+              ),
               FilledButton.tonalIcon(
                 onPressed: () {
                   Navigator.of(context).push(
@@ -135,7 +139,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                   );
                 },
                 icon: const Icon(Icons.edit_note, size: 26),
-                label: const Text('笔记'),
+                label: Text(t.notes),
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
@@ -149,7 +153,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
           const SizedBox(height: 12),
           _buildIntroSection(theme),
           const SizedBox(height: 24),
-          Text('推荐教程', style: theme.textTheme.titleMedium),
+          Text(t.tutorials, style: theme.textTheme.titleMedium),
           const SizedBox(height: 12),
           _buildRecommendList(theme, recommends),
         ],
@@ -158,19 +162,20 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   }
 
   Widget _buildIntroSection(ThemeData theme) {
+    final AppLocalizations t = AppLocalizations.of(context);
     if (_loading) {
-      return const Card(
+      return Card(
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: const EdgeInsets.all(24),
           child: Row(
             children: <Widget>[
-              SizedBox(
+              const SizedBox(
                 width: 20,
                 height: 20,
                 child: CircularProgressIndicator(strokeWidth: 2),
               ),
-              SizedBox(width: 12),
-              Text('正在获取课程介绍…'),
+              const SizedBox(width: 12),
+              Text(t.loadingIntro),
             ],
           ),
         ),
@@ -186,12 +191,19 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(_error ?? '该课程暂未收录本地课程库', style: theme.textTheme.bodyMedium),
+              Text(
+                _error == 'notFound'
+                    ? t.introNotFound
+                    : _error == 'network'
+                    ? t.networkError
+                    : t.notInLibrary,
+                style: theme.textTheme.bodyMedium,
+              ),
               const SizedBox(height: 12),
               FilledButton.tonalIcon(
                 onPressed: () => _openUrl(_baikeUrl),
                 icon: const Icon(Icons.open_in_new),
-                label: const Text('在百度百科中查看'),
+                label: Text(t.viewOnBaike),
               ),
             ],
           ),
@@ -217,7 +229,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                 ),
                 if (_source.isNotEmpty)
                   Text(
-                    _source,
+                    _source == 'local' ? t.sourceLocal : t.sourceBaike,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: theme.colorScheme.primary,
                     ),
@@ -226,7 +238,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
             ),
             const SizedBox(height: 8),
             Text(
-              intro.abstract.isNotEmpty ? intro.abstract : '暂无介绍',
+              intro.abstract.isNotEmpty ? intro.abstract : t.noIntro,
               style: theme.textTheme.bodyMedium,
             ),
             const SizedBox(height: 12),
@@ -236,7 +248,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                 onPressed: () =>
                     _openUrl(intro.url.isNotEmpty ? intro.url : _baikeUrl),
                 icon: const Icon(Icons.menu_book_outlined, size: 18),
-                label: const Text('查看百科词条'),
+                label: Text(t.viewBaikeEntry),
               ),
             ),
           ],

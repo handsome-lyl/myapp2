@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
 import '../models/note.dart';
 import '../services/note_image_service.dart';
 import '../services/note_store.dart';
@@ -38,12 +39,16 @@ class _NoteListPageState extends State<NoteListPage> {
 
   /// 添加笔记：输入标题后直接进入编辑页
   Future<void> _addNote() async {
-    final String? title = await _askTitle(dialogTitle: '添加笔记', hint: '输入笔记标题');
+    final AppLocalizations t = AppLocalizations.of(context);
+    final String? title = await _askTitle(
+      dialogTitle: t.addNote,
+      hint: t.noteTitleHint,
+    );
     if (title == null) return;
 
     final Note note = Note(
       id: NoteStore.newNoteId(),
-      title: title.trim().isEmpty ? '未命名笔记' : title.trim(),
+      title: title.trim().isEmpty ? t.untitledNote : title.trim(),
     );
     await NoteStore.upsert(widget.courseName, note);
     if (!mounted) return;
@@ -72,6 +77,7 @@ class _NoteListPageState extends State<NoteListPage> {
     required String hint,
     String initialValue = '',
   }) async {
+    final AppLocalizations t = AppLocalizations.of(context);
     String value = initialValue;
     return showDialog<String>(
       context: context,
@@ -89,11 +95,11 @@ class _NoteListPageState extends State<NoteListPage> {
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('取消'),
+              child: Text(t.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop(value),
-              child: const Text('确定'),
+              child: Text(t.confirm),
             ),
           ],
         );
@@ -102,9 +108,10 @@ class _NoteListPageState extends State<NoteListPage> {
   }
 
   Future<void> _renameNote(Note note) async {
+    final AppLocalizations t = AppLocalizations.of(context);
     final String? title = await _askTitle(
-      dialogTitle: '重命名笔记',
-      hint: '输入新的标题',
+      dialogTitle: t.renameNote,
+      hint: t.newTitleHint,
       initialValue: note.title,
     );
     if (title == null) return;
@@ -118,20 +125,21 @@ class _NoteListPageState extends State<NoteListPage> {
 
   /// 删除笔记：二次确认后移除，并删除图片资源
   Future<void> _deleteNote(Note note) async {
+    final AppLocalizations t = AppLocalizations.of(context);
     final bool? confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext dialogContext) {
         return AlertDialog(
-          title: const Text('删除笔记'),
-          content: Text('确定要删除笔记「${note.title}」吗？'),
+          title: Text(t.deleteNoteTitle),
+          content: Text(t.deleteNoteMsg(note.title)),
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('取消'),
+              child: Text(t.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('删除'),
+              child: Text(t.delete),
             ),
           ],
         );
@@ -146,7 +154,7 @@ class _NoteListPageState extends State<NoteListPage> {
     await NoteStore.saveAll(widget.courseName, _notes);
     if (!mounted) return;
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('已删除「${note.title}」')));
+        .showSnackBar(SnackBar(content: Text(t.deleted(note.title))));
   }
 
   String _formatTime(DateTime time) {
@@ -158,14 +166,15 @@ class _NoteListPageState extends State<NoteListPage> {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final AppLocalizations t = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text('${widget.courseName} · 笔记')),
+      appBar: AppBar(title: Text(t.noteListTitle(widget.courseName))),
       body: !_loaded
           ? const Center(child: CircularProgressIndicator())
           : _notes.isEmpty
           ? Center(
               child: Text(
-                '还没有笔记，点击右下角添加',
+                t.emptyNotes,
                 style: theme.textTheme.titleMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -184,9 +193,9 @@ class _NoteListPageState extends State<NoteListPage> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  subtitle: Text('更新于 ${_formatTime(note.updatedAt)}'),
+                  subtitle: Text(t.updatedAt(_formatTime(note.updatedAt))),
                   trailing: PopupMenuButton<String>(
-                    tooltip: '更多操作',
+                    tooltip: t.moreActions,
                     onSelected: (String value) {
                       if (value == 'rename') {
                         _renameNote(note);
@@ -196,13 +205,13 @@ class _NoteListPageState extends State<NoteListPage> {
                     },
                     itemBuilder: (BuildContext context) =>
                         <PopupMenuEntry<String>>[
-                          const PopupMenuItem<String>(
+                          PopupMenuItem<String>(
                             value: 'rename',
-                            child: Text('重命名'),
+                            child: Text(t.rename),
                           ),
-                          const PopupMenuItem<String>(
+                          PopupMenuItem<String>(
                             value: 'delete',
-                            child: Text('删除'),
+                            child: Text(t.delete),
                           ),
                         ],
                   ),
@@ -212,7 +221,7 @@ class _NoteListPageState extends State<NoteListPage> {
             ),
       floatingActionButton: FloatingActionButton(
         onPressed: _addNote,
-        tooltip: '添加笔记',
+        tooltip: t.addNote,
         child: const Icon(Icons.add),
       ),
     );
