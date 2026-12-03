@@ -14,15 +14,16 @@ class NoteStore {
 
   /// 读取某门课程下的全部笔记
   static Future<List<Note>> load(String courseName) async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    final String? raw = prefs.getString(_key(courseName));
-    if (raw == null || raw.isEmpty) return <Note>[];
     try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final String? raw = prefs.getString(_key(courseName));
+      if (raw == null || raw.isEmpty) return <Note>[];
       final List<dynamic> list = jsonDecode(raw) as List<dynamic>;
       return list
           .map((dynamic e) => Note.fromJson(e as Map<String, dynamic>))
           .toList();
     } catch (_) {
+      // 本地数据损坏或格式不兼容时按空列表处理，避免页面卡死
       return <Note>[];
     }
   }
