@@ -8,6 +8,8 @@
   <img src="docs/images/apk-qr.png" width="160" alt="APK 下载二维码" />
   <br/>
   <sub>扫码下载 APK · 或前往 <a href="https://github.com/handsome-lyl/myapp2/releases/latest">Releases</a></sub>
+  <br/>
+  <img src="https://img.shields.io/github/v/release/handsome-lyl/myapp2?label=release" alt="release" />
 </p>
 
 ---
@@ -26,7 +28,7 @@
 
 ## 功能
 
-- **课程管理**：新增、删除课程，输入时自动联想课程库；数据本地持久化，重启不丢失。
+- **课程管理**：新增、删除课程；名称须与课程库完全一致，输入时自动联想并在无匹配时提示「未找到课程」；列表为空时提示「请添加您的课程」；数据本地持久化，重启不丢失。
 - **课程简介**：优先读取内置课程库；Android / Windows 端内置库未命中时请求百度百科；均未命中时提供百科跳转。
 - **推荐教程**：中国大学 MOOC 与 B 站的具体课程 / 视频页直达，非平台首页；慕课无对应课程时只展示 B 站。
 - **课程笔记**：每门课程可维护多篇笔记，支持重命名、删除；正文图文混排，图片按光标位置插入，插入前自动换行。
@@ -109,6 +111,9 @@ flutter run -d windows       # Windows
 
 flutter build apk --release
 dart run flutter_launcher_icons  # 重新生成各平台图标
+
+flutter analyze
+flutter test                 # 课程添加校验、笔记流程等用例
 ```
 
 环境：Flutter 3.x / Dart 3.x。Windows 用户目录含中文时，Gradle 的 CMake 配置可能失败，可将 `PUB_CACHE` 指向纯英文路径后再构建。
