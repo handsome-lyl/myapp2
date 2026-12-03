@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:flutter_net_lab/pages/home_page.dart';
+import 'package:flutter_net_lab/services/course_db.dart';
 
 void main() {
   testWidgets('首页展示我的培养方案与添加按钮', (WidgetTester tester) async {
@@ -14,5 +15,30 @@ void main() {
     expect(find.text('我的培养方案'), findsOneWidget);
     expect(find.text('高等数学'), findsOneWidget);
     expect(find.byType(FloatingActionButton), findsOneWidget);
+  });
+
+  testWidgets('添加课程只接受课程库中存在的名称', (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await CourseDb.instance.load();
+
+    await tester.pumpWidget(const MaterialApp(home: HomePage()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+
+    // 非法名称：提示未找到，弹框不关闭
+    await tester.enterText(find.byType(TextField), '123');
+    await tester.tap(find.text('确定'));
+    await tester.pumpAndSettle();
+    expect(find.text('未找到课程，请从联想列表中选择'), findsOneWidget);
+    expect(find.text('添加课程'), findsOneWidget);
+
+    // 合法名称：正常加入列表
+    await tester.enterText(find.byType(TextField), '线性代数');
+    await tester.tap(find.text('确定'));
+    await tester.pumpAndSettle();
+    expect(find.text('添加课程'), findsNothing);
+    expect(find.text('线性代数'), findsOneWidget);
   });
 }

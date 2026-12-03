@@ -71,7 +71,7 @@ import 'note_image_service_io.dart'
 
 | 数据 | 数量 |
 |---|---|
-| 课程条目 | 441 条（去重 419 门），覆盖《本科专业目录》全部 92 个专业类 |
+| 课程条目 | 452 条（去重 430 门），覆盖《本科专业目录》全部 92 个专业类与公共基础课 |
 | 慕课直达链接 | 320 条（212 门课） |
 | B 站直达视频 | 836 条（418 门课） |
 
@@ -92,7 +92,7 @@ lib/
 ├── pages/         home / course_detail / note_list / note_editor
 ├── services/      course_db / course_link_db / note_store / note_image_service*
 └── utils/         note_blocks / image_compress
-assets/course_db/  五个课程库 JSON + links.json
+assets/course_db/  五个专业类课程库 + 公共基础课 + links.json
 docs/              README 截图与二维码
 ```
 

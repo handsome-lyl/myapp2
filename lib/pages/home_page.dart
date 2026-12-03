@@ -52,6 +52,8 @@ class _HomePageState extends State<HomePage> {
       builder: (BuildContext dialogContext) {
         // 输入联想结果，随输入实时更新
         List<CourseEntry> suggestions = const <CourseEntry>[];
+        // 课程库校验失败时的提示文字
+        String? errorText;
         return StatefulBuilder(
           builder: (BuildContext context, StateSetter setDialogState) {
             return AlertDialog(
@@ -64,16 +66,29 @@ class _HomePageState extends State<HomePage> {
                     TextField(
                       controller: controller,
                       autofocus: true,
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         hintText: '输入课程名称，如 数据结构',
+                        errorText: errorText,
                       ),
                       onChanged: (String value) {
                         setDialogState(() {
                           suggestions = CourseDb.instance.suggest(value);
+                          errorText = null;
                         });
                       },
-                      onSubmitted: (String value) =>
-                          Navigator.of(context).pop(value.trim()),
+                      onSubmitted: (String value) {
+                        // 只接受课程库中存在的课程名
+                        final CourseEntry? matched = CourseDb.instance.exact(
+                          value,
+                        );
+                        if (matched == null) {
+                          setDialogState(() {
+                            errorText = '未找到课程，请从联想列表中选择';
+                          });
+                          return;
+                        }
+                        Navigator.of(context).pop(matched.name);
+                      },
                     ),
                     if (suggestions.isNotEmpty)
                       ConstrainedBox(
@@ -103,8 +118,19 @@ class _HomePageState extends State<HomePage> {
                   child: const Text('取消'),
                 ),
                 FilledButton(
-                  onPressed: () =>
-                      Navigator.of(context).pop(controller.text.trim()),
+                  onPressed: () {
+                    final String input = controller.text.trim();
+                    final CourseEntry? matched = CourseDb.instance.exact(input);
+                    if (matched == null) {
+                      setDialogState(() {
+                        errorText = input.isEmpty
+                            ? '请输入课程名称'
+                            : '未找到课程，请从联想列表中选择';
+                      });
+                      return;
+                    }
+                    Navigator.of(context).pop(matched.name);
+                  },
                   child: const Text('确定'),
                 ),
               ],

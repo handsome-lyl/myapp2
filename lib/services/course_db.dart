@@ -17,6 +17,7 @@ class CourseDb {
     'assets/course_db/engineering_a.json',
     'assets/course_db/engineering_b.json',
     'assets/course_db/agri_med_mgmt_art.json',
+    'assets/course_db/public_basic.json',
   ];
 
   final List<CourseEntry> _entries = <CourseEntry>[];
@@ -64,6 +65,16 @@ class CourseDb {
       }
     }
     _loaded = true;
+  }
+
+  /// 按课程名精确查找（用于添加课程时的合法性校验）
+  CourseEntry? exact(String courseName) {
+    final String name = courseName.trim();
+    if (name.isEmpty) return null;
+    for (final CourseEntry entry in _entries) {
+      if (entry.name == name) return entry;
+    }
+    return null;
   }
 
   /// 按课程名查找：先精确匹配，再模糊包含匹配
